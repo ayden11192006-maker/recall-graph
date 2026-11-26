@@ -1,0 +1,60 @@
+{
+  "name": "recall-graph",
+  "version": "0.1.0",
+  "description": "Persistent, searchable memory for Claude Code (unofficial): a local knowledge graph that recalls past fixes, configs and working code automatically, with an interactive map, MCP server and Ollama support.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "memory",
+    "knowledge-graph",
+    "mcp",
+    "ollama",
+    "hooks",
+    "agents",
+    "local-first"
+  ],
+  "license": "MIT",
+  "author": "recall-graph contributors",
+  "homepage": "https://github.com/ayden11192006-maker/recall-graph#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ayden11192006-maker/recall-graph.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ayden11192006-maker/recall-graph/issues"
+  },
+  "bin": {
+    "recall": "bin/recall.js",
+    "recall-graph": "bin/recall.js"
+  },
+  "main": "src/core.js",
+  "files": [
+    ".claude-plugin/",
+    "bin/",
+    "src/",
+    "viewer/",
+    "agents/",
+    "hooks/",
+    "skills/",
+    "templates/",
+    "examples/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "PRIVACY.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "serve": "node bin/recall.js serve",
+    "demo": "node bin/recall.js serve --demo"
+  },
+  "dependencies": {
+    "d3": "7.9.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "recall-graph",
+  "displayName": "Recall Graph",
+  "version": "0.1.0",
+  "description": "Unofficial, local-only memory for Claude Code: recalls past fixes, configs and working code automatically, files finished chats in the background, and shows everything on an interactive local map.",
+  "author": {
+    "name": "recall-graph contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "knowledge-graph",
+    "recall",
+    "hooks",
+    "mcp",
+    "ollama",
+    "local-first"
+  ]
+}

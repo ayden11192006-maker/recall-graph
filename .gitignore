@@ -1,0 +1,8 @@
+node_modules/
+.demo-data/
+*.log
+.DS_Store
+# never commit personal notes
+graph.json
+!examples/*.json
+state/

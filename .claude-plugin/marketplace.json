@@ -1,0 +1,12 @@
+{
+  "name": "recall-graph",
+  "owner": { "name": "recall-graph contributors" },
+  "description": "Persistent, searchable memory for Claude Code.",
+  "plugins": [
+    {
+      "name": "recall-graph",
+      "source": "./",
+      "description": "Persistent, searchable memory for Claude Code: automatic recall, background filing of finished chats, working-code snapshots and an interactive local map."
+    }
+  ]
+}

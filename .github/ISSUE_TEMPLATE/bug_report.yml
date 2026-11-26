@@ -1,0 +1,25 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: "Include the command you ran and its output. Remove any private notes or paths you don't want public." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect? }
+  - type: input
+    id: version
+    attributes: { label: Version, description: "Output of `recall --version` and `claude --version`" }
+    validations: { required: true }
+  - type: dropdown
+    id: os
+    attributes: { label: OS, options: [Windows, macOS, Linux, WSL] }
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes: { label: Installed via, options: ["Claude Code plugin", "git clone + recall init", "npm"] }
+  - type: textarea
+    id: logs
+    attributes: { label: Hook errors, description: "Contents of ~/.claude/recall-graph/state/hook-errors.log, if any", render: text }

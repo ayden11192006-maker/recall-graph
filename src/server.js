@@ -27,7 +27,8 @@ const brief = (id, n, extra = {}) => ({ id, title: n.title, category: catOf(n), 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   const data = typeof body === 'string' ? body : JSON.stringify(body, null, 1);
   // no CORS headers on purpose: web pages you visit can't read your notes; local programs don't need CORS
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' });
   res.end(data);
 }
 function readBody(req) {

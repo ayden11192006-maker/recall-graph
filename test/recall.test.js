@@ -160,6 +160,8 @@ test('local API: map, search, write protection, host check', async () => {
     const home = await req('GET', '/');
     assert.equal(home.status, 200); assert.match(home.body, /Recall Graph/);
     assert.equal(home.headers['access-control-allow-origin'], undefined);
+    assert.equal(home.headers['x-frame-options'], 'DENY');
+    assert.match(home.headers['content-security-policy'], /frame-ancestors 'none'/);
     const hits = JSON.parse((await req('GET', '/api/search?q=postgres')).body).hits;
     assert.equal(hits[0].id, 'postgres-local-setup');
     assert.equal((await req('POST', '/api/add', { body: '{}' })).status, 403);

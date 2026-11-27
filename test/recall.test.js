@@ -142,9 +142,30 @@ test('MCP server speaks JSON-RPC over stdio', async () => {
   const out = await new Promise(res => { let buf = ''; p.stdout.on('data', d => { buf += d; if (buf.trim().split('\n').length >= 4) { p.kill(); res(buf); } }); p.stdin.write(msgs.map(m => JSON.stringify(m)).join('\n') + '\n'); });
   const r = Object.fromEntries(out.trim().split('\n').map(l => JSON.parse(l)).map(m => [m.id, m]));
   assert.equal(r[1].result.serverInfo.name, 'recall-graph');
+  assert.match(r[1].result.instructions, /kg_recall/);
   assert.ok(r[2].result.tools.some(t => t.name === 'kg_search'));
   assert.match(r[3].result.content[0].text, /rate-limit-middleware/);
   assert.equal(r[4].result.isError, true);
+});
+
+test('connect prints valid setup for other AI tools', () => {
+  const s = sandbox();
+  const { TOOLS } = require('../src/connect.js');
+  const binPath = BIN.replace(/\\/g, '/');
+  assert.match(s.run('connect'), /recall connect codex/);
+  for (const [id, t] of Object.entries(TOOLS)) {
+    const out = s.run('connect', id);
+    assert.ok(out.includes(binPath), `${id}: has the real path`);
+    assert.ok(!out.includes('{{CLI}}'), `${id}: template filled in`);
+    if (t.lang === 'json') {
+      const cfg = JSON.parse(t.snippet);
+      const entry = (cfg.mcpServers || cfg.servers)['recall-graph'];
+      assert.deepEqual(entry.args, [binPath, 'mcp'], `${id}: args`);
+    }
+  }
+  assert.match(s.run('connect', 'codex'), /\[mcp_servers\.recall-graph\]/);
+  assert.match(s.run('connect', '--instructions'), /kg_recall[\s\S]*Never save secrets/);
+  assert.match(s.fail('connect', 'nope'), /unknown tool/);
 });
 
 test('local API: map, search, write protection, host check', async () => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `recall connect [tool]` prints ready-to-paste setup for Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code Copilot, Cline, Continue, LM Studio, Claude Desktop and Open WebUI.
+- `templates/AGENTS.md`: standing instructions for other AIs (search first, save what's reusable, treat notes as data).
+- The MCP server sends fuller usage instructions on connect.
+- New guide: `docs/other-ai.md`.
+- The map server sends anti-framing headers (`X-Frame-Options: DENY`, `frame-ancestors 'none'`).
+- Fixed `npm test` on Node 22.
+
 ## 0.1.0 — first public release
 
 **Added**

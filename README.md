@@ -10,7 +10,7 @@
 - 📥 **Nothing slips through.** Finished chats are queued and filed by a small background agent, including chats that crashed or hit a usage limit.
 - 💾 **Working code, not just text.** Notes can carry snapshots of real files. They refresh when the file changes on disk, and secrets are refused.
 - 🗺️ **A map you'll actually open.** Clustered by category, with ⌘K search, a code viewer, light and dark themes, and offline support.
-- 🔌 **Your local AI can use it too.** It comes with an MCP server, a local JSON API, and `recall ask` for Ollama.
+- 🔌 **Works with any AI.** Cursor, Codex CLI, Gemini CLI, Windsurf, Copilot and local models share the same notes via MCP (`recall connect` sets them up), a local JSON API, or `recall ask` for Ollama.
 - 🔒 **Local-first.** Plain JSON on your disk, no accounts, no telemetry, and no cloud.
 
 ## Why
@@ -99,9 +99,18 @@ node bin/recall.js serve --demo   # try it on sample notes without touching your
 |---|---|
 | ![overview](docs/overview.png) | ![light theme](docs/light.png) |
 
-## Use it from your local AI
+## Use it from any AI
 
-Everything stays on `127.0.0.1`.
+Every tool you connect shares the same notes as Claude Code, so what one AI learns, the others can recall.
+
+**Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code Copilot, Cline, Continue, LM Studio, Claude Desktop, Open WebUI:**
+
+```bash
+node bin/recall.js connect           # list supported tools
+node bin/recall.js connect codex     # prints the MCP config, where it goes, and the instructions to paste
+```
+
+The instructions go in that tool's `AGENTS.md`, `GEMINI.md` or rules file, and tell it to search before re-researching and save what it learns. The full table is in **[docs/other-ai.md](docs/other-ai.md)**.
 
 **Ollama.** This answers from your notes, and the model can call search and read tools itself:
 
@@ -110,7 +119,7 @@ node bin/recall.js ask "how did we fix the docker port clash?"          # defaul
 node bin/recall.js ask --model llama3.1 "..."
 ```
 
-**MCP**, for LM Studio, Continue, AnythingLLM, Open WebUI (via mcpo) and Claude Desktop:
+**Any other MCP client:**
 
 ```json
 { "mcpServers": { "recall-graph": { "command": "node", "args": ["/path/to/recall-graph/bin/recall.js", "mcp"] } } }
@@ -137,7 +146,7 @@ recall add "<title>" -s "<summary>" -c <category> [--type T] [-t tags] [-b body]
 recall update <id> [...] [--append]    recall supersede <old> <new> "why"    recall link <a> <b> [rel]    recall rm <id>
 recall list   recall categories   recall stats   recall doctor [--fix]   recall sync   recall inbox [list|claim|show|done|skip]
 recall export [file|--md dir]   recall import <file> [--dry-run]   recall restore [date --yes]   recall embed
-recall serve [--port] [--demo]   recall viz   recall mcp   recall ask "<q>"   recall init   recall uninstall   recall status
+recall serve [--port] [--demo]   recall viz   recall mcp   recall connect [tool]   recall ask "<q>"   recall init   recall uninstall   recall status
 ```
 
 ## Backups, export and import

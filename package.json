@@ -50,7 +50,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/recall.test.js",
     "serve": "node bin/recall.js serve",
     "demo": "node bin/recall.js serve --demo"
   },

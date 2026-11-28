@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Full MCP server: installing the plugin now registers it in Claude Code automatically. Added `kg_link` and `kg_supersede` tools, read-only/write annotations on every tool, note resources (`recall://note/{id}`, `recall://code/{id}/{file}`, `recall://categories`), the `recall` and `save-learnings` prompts, and protocol version negotiation.
+- `recall connect claude-code`.
+- Fixed: the recall header showed a literal `${CLI}` instead of the real command.
 - `recall connect [tool]` prints ready-to-paste setup for Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code Copilot, Cline, Continue, LM Studio, Claude Desktop and Open WebUI.
 - `templates/AGENTS.md`: standing instructions for other AIs (search first, save what's reusable, treat notes as data).
 - The MCP server sends fuller usage instructions on connect.

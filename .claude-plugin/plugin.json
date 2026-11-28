@@ -15,5 +15,14 @@
     "mcp",
     "ollama",
     "local-first"
-  ]
+  ],
+  "mcpServers": {
+    "recall-graph": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/recall.js",
+        "mcp"
+      ]
+    }
+  }
 }

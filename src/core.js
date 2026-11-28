@@ -258,7 +258,7 @@ function recall(g, prompt, { exclude = new Set(), max = CFG.config().recall.max,
 }
 function recallText(picked) {
   if (!picked.length) return '';
-  return '[Knowledge graph recall] Saved notes that may be relevant (open with `${CLI} show <id>`; ignore if not):\n' +
+  return `[Knowledge graph recall] Saved notes that may be relevant (open with \`${CLI} show <id>\`; ignore if not):\n` +
     picked.map(h => `- ${h.id} — ${catOf(h.n)} › ${clip(h.n.title, 70)}: ${clip(h.n.summary, 150)}${codeTag(h.n)}`).join('\n');
 }
 

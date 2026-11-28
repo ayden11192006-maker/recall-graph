@@ -42,7 +42,7 @@ In Claude Code:
 
 Or in one step on Claude Code 2.1.275 or later: `/plugin install recall-graph --marketplace ayden11192006-maker/recall-graph`.
 
-The plugin brings the hooks, the `recall-graph-filer` agent and a `recall-graph` skill, and puts `recall` on Claude's PATH. Start a new session afterwards. Notes live in `~/.claude/recall-graph/`, so they survive plugin updates and uninstalls.
+The plugin brings the hooks, the MCP server (so Claude also gets the `kg_*` tools), the `recall-graph-filer` agent and a `recall-graph` skill, and puts `recall` on Claude's PATH. Start a new session afterwards. Notes live in `~/.claude/recall-graph/`, so they survive plugin updates and uninstalls.
 
 ### Option B: from source
 
@@ -103,7 +103,7 @@ node bin/recall.js serve --demo   # try it on sample notes without touching your
 
 Every tool you connect shares the same notes as Claude Code, so what one AI learns, the others can recall.
 
-**Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code Copilot, Cline, Continue, LM Studio, Claude Desktop, Open WebUI:**
+**Claude Code, Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code Copilot, Cline, Continue, LM Studio, Claude Desktop, Open WebUI:**
 
 ```bash
 node bin/recall.js connect           # list supported tools
@@ -125,7 +125,16 @@ node bin/recall.js ask --model llama3.1 "..."
 { "mcpServers": { "recall-graph": { "command": "node", "args": ["/path/to/recall-graph/bin/recall.js", "mcp"] } } }
 ```
 
-It provides these tools: `kg_search`, `kg_get`, `kg_code`, `kg_recall`, `kg_categories`, `kg_add`, `kg_update`.
+What the MCP server provides:
+
+| | |
+|---|---|
+| **Read tools** (marked read-only, safe to auto-approve) | `kg_recall`, `kg_search`, `kg_get`, `kg_code`, `kg_categories` |
+| **Write tools** | `kg_add`, `kg_update`, `kg_link`, `kg_supersede` (nothing is ever deleted) |
+| **Resources** | `recall://note/{id}`, `recall://code/{id}/{file}`, `recall://categories`, so clients can attach a note to a chat |
+| **Prompts** | `recall` (pull matching notes in before a task) and `save-learnings` (file what the chat taught). In Claude Code they show up as `/mcp__recall-graph__recall` and `/mcp__recall-graph__save-learnings` |
+
+It has no dependencies, speaks MCP over stdio (protocol versions 2024-11-05 to 2025-11-25), and works on 127.0.0.1 only.
 
 **HTTP API**, served by `recall serve`:
 

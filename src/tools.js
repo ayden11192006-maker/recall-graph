@@ -28,7 +28,25 @@ const TOOLS = [
       required: ['title', 'summary', 'category'] } },
   { name: 'kg_update', description: 'Add detail to an existing note (appends with a date by default) or fix its summary.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, body: { type: 'string' }, summary: { type: 'string' }, replace_body: { type: 'boolean', description: 'replace instead of append' } }, required: ['id'] } },
+  { name: 'kg_link', description: 'Link two related notes so finding one surfaces the other.',
+    inputSchema: { type: 'object', properties: { from: { type: 'string', description: 'note id' }, to: { type: 'string', description: 'note id' }, relation: { type: 'string', description: 'e.g. related, depends-on, fixes (default related)' } }, required: ['from', 'to'] } },
+  { name: 'kg_supersede', description: 'Mark an outdated note as replaced by a newer one. The old note is kept for history but hidden from search and recall. Use when knowledge changed, instead of deleting.',
+    inputSchema: { type: 'object', properties: { old_id: { type: 'string' }, new_id: { type: 'string' }, reason: { type: 'string', description: 'why it changed' } }, required: ['old_id', 'new_id'] } },
 ];
+
+// MCP tool annotations: tell clients which tools only read (safe to auto-approve) and which write.
+const ANNOTATIONS = {
+  kg_search: { title: 'Search memory', readOnlyHint: true },
+  kg_get: { title: 'Read a note', readOnlyHint: true },
+  kg_code: { title: 'Read stored code', readOnlyHint: true },
+  kg_recall: { title: 'Recall notes for a request', readOnlyHint: true },
+  kg_categories: { title: 'List categories', readOnlyHint: true },
+  kg_add: { title: 'Save a note', readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  kg_update: { title: 'Update a note', readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  kg_link: { title: 'Link notes', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+  kg_supersede: { title: 'Supersede a note', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+};
+for (const t of TOOLS) { t.title = ANNOTATIONS[t.name].title; t.annotations = { ...ANNOTATIONS[t.name], openWorldHint: false }; }
 
 async function call(name, a = {}) {
   const sem = require('./semantic.js');
@@ -65,6 +83,8 @@ async function call(name, a = {}) {
       if (a.summary) args.push('-s', String(a.summary)); if (a.body) args.push('-b', String(a.body)); if (a.body && !a.replace_body) args.push('--append');
       return cli([...args, '--', String(a.id)]);
     }
+    case 'kg_link': return cli(['link', '--', String(a.from), String(a.to), ...(a.relation ? [String(a.relation)] : [])]);
+    case 'kg_supersede': return cli(['supersede', '--', String(a.old_id), String(a.new_id), ...(a.reason ? [String(a.reason)] : [])]);
     default: throw new Error(`unknown tool ${name}`);
   }
 }

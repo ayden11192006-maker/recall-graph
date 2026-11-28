@@ -12,6 +12,12 @@ const servers = (key = 'mcpServers', extra = {}) =>
 
 // Each entry: where the MCP config goes, the snippet, and where standing instructions go.
 const TOOLS = {
+  'claude-code': {
+    name: 'Claude Code',
+    config: 'run this once in a terminal (skip it if you installed the plugin: the plugin registers the server itself)',
+    snippet: `claude mcp add --scope user recall-graph -- node "${bin}" mcp`, lang: 'sh',
+    rules: '~/.claude/CLAUDE.md. "recall init" adds a fuller section there, plus hooks that recall automatically.',
+  },
   'claude-desktop': {
     name: 'Claude Desktop',
     config: path.join(appData, 'Claude', 'claude_desktop_config.json'),

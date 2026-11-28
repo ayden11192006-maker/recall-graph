@@ -13,7 +13,7 @@ recall connect cursor     # MCP config + where it goes + the instructions to pas
 
 Each tool needs two things:
 
-1. **The MCP server**, so the AI has the tools `kg_recall`, `kg_search`, `kg_get`, `kg_code`, `kg_categories`, `kg_add` and `kg_update`.
+1. **The MCP server**, so the AI has the tools `kg_recall`, `kg_search`, `kg_get`, `kg_code`, `kg_categories` (read-only) and `kg_add`, `kg_update`, `kg_link`, `kg_supersede`, plus note resources and the `recall` and `save-learnings` prompts.
 2. **Standing instructions**, so it actually uses them: search before re-researching, and save what it learns. `recall connect --instructions` prints just that text ([template](../templates/AGENTS.md)).
 
 The server also sends short usage instructions when a tool connects, which many tools pass to the model. Step 2 makes it reliable.
@@ -26,6 +26,7 @@ In the paths below, `/path/to/recall-graph` is your checkout. `recall connect <t
 
 | Tool | `recall connect …` | MCP config | Instructions file |
 |---|---|---|---|
+| Claude Code | `claude-code` | `claude mcp add --scope user …`, or nothing if you installed the plugin | `~/.claude/CLAUDE.md` (`recall init` adds it, plus auto-recall hooks) |
 | Cursor | `cursor` | `~/.cursor/mcp.json` | `AGENTS.md`, or Settings → Rules → User Rules |
 | Windsurf | `windsurf` | `~/.codeium/windsurf/mcp_config.json` | `~/.codeium/windsurf/memories/global_rules.md` |
 | VS Code (Copilot agent mode) | `vscode` | "MCP: Open User Configuration" (uses `"servers"`, not `"mcpServers"`) | `.github/copilot-instructions.md` or `AGENTS.md` |

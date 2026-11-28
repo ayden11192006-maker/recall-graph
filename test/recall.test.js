@@ -129,23 +129,56 @@ test('hooks: session-start index and prompt recall return valid hook JSON', () =
   assert.equal(hook('prompt', { session_id: 's1', prompt: 'thanks!' }), '');
 });
 
-test('MCP server speaks JSON-RPC over stdio', async () => {
+test('MCP server: tools, resources, prompts over stdio', async () => {
   const s = sandbox({ sample: true });
   const p = spawn(process.execPath, [BIN, 'mcp'], { env: s.env });
+  const rpc = (id, method, params) => ({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) });
   const msgs = [
-    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } },
+    rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }),
     { jsonrpc: '2.0', method: 'notifications/initialized' },
-    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
-    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'kg_search', arguments: { query: 'rate limit' } } },
-    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'kg_get', arguments: { id: 'missing' } } },
+    rpc(2, 'tools/list'),
+    rpc(3, 'tools/call', { name: 'kg_search', arguments: { query: 'rate limit' } }),
+    rpc(4, 'tools/call', { name: 'kg_get', arguments: { id: 'missing' } }),
+    rpc(5, 'resources/list'),
+    rpc(6, 'resources/read', { uri: 'recall://note/postgres-local-setup' }),
+    rpc(7, 'resources/read', { uri: 'recall://nope' }),
+    rpc(8, 'resources/templates/list'),
+    rpc(9, 'prompts/list'),
+    rpc(10, 'prompts/get', { name: 'recall', arguments: { task: 'add rate limiting to my express api' } }),
+    rpc(11, 'tools/call', { name: 'kg_link', arguments: { from: 'postgres-local-setup', to: 'rate-limit-middleware', relation: 'related' } }),
+    rpc(12, 'nope/method'),
   ];
-  const out = await new Promise(res => { let buf = ''; p.stdout.on('data', d => { buf += d; if (buf.trim().split('\n').length >= 4) { p.kill(); res(buf); } }); p.stdin.write(msgs.map(m => JSON.stringify(m)).join('\n') + '\n'); });
+  const want = msgs.filter(m => m.id).length;
+  const out = await new Promise(res => { let buf = ''; p.stdout.on('data', d => { buf += d; if (buf.trim().split('\n').length >= want) { p.kill(); res(buf); } }); p.stdin.write(msgs.map(m => JSON.stringify(m)).join('\n') + '\n'); });
   const r = Object.fromEntries(out.trim().split('\n').map(l => JSON.parse(l)).map(m => [m.id, m]));
   assert.equal(r[1].result.serverInfo.name, 'recall-graph');
+  assert.equal(r[1].result.protocolVersion, '2025-06-18');
+  assert.ok(r[1].result.capabilities.resources && r[1].result.capabilities.prompts);
   assert.match(r[1].result.instructions, /kg_recall/);
-  assert.ok(r[2].result.tools.some(t => t.name === 'kg_search'));
+  const tools = r[2].result.tools;
+  assert.ok(tools.some(t => t.name === 'kg_supersede'));
+  assert.equal(tools.find(t => t.name === 'kg_search').annotations.readOnlyHint, true);
+  assert.equal(tools.find(t => t.name === 'kg_add').annotations.readOnlyHint, false);
   assert.match(r[3].result.content[0].text, /rate-limit-middleware/);
   assert.equal(r[4].result.isError, true);
+  assert.ok(r[5].result.resources.some(x => x.uri === 'recall://note/postgres-local-setup'));
+  assert.match(r[6].result.contents[0].text, /^# /);
+  assert.equal(r[7].error.code, -32002);
+  assert.ok(r[8].result.resourceTemplates.some(t => t.uriTemplate === 'recall://note/{id}'));
+  assert.deepEqual(r[9].result.prompts.map(x => x.name), ['recall', 'save-learnings']);
+  assert.match(r[10].result.messages[0].content.text, /rate-limit-middleware/);
+  assert.doesNotMatch(r[10].result.messages[0].content.text, /\$\{CLI\}/); // placeholder must be filled in
+  assert.notEqual(r[11].result.isError, true, r[11].result.content[0].text);
+  assert.ok(s.graph().edges.some(e => [e.from, e.to, e.a, e.b, e.source, e.target].includes('postgres-local-setup')));
+  assert.equal(r[12].error.code, -32601);
+});
+
+test('MCP server: unknown protocol version falls back to the latest it supports', async () => {
+  const s = sandbox();
+  const p = spawn(process.execPath, [BIN, 'mcp'], { env: s.env });
+  const out = await new Promise(res => { p.stdout.once('data', d => { p.kill(); res(String(d)); }); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '1999-01-01' } }) + '\n'); });
+  assert.match(JSON.parse(out).result.protocolVersion, /^20\d\d-\d\d-\d\d$/);
+  assert.notEqual(JSON.parse(out).result.protocolVersion, '1999-01-01');
 });
 
 test('connect prints valid setup for other AI tools', () => {

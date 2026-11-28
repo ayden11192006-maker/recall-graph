@@ -20,6 +20,10 @@ Everything lives in one folder, `~/.claude/recall-graph/` (or `RECALL_HOME`):
 | `config.json` | Your settings |
 | `state/` | Daily backups (the last 7 are kept), the list of chats already filed, per-session markers (deleted after 3 days), and embeddings if you turned on semantic search |
 
+## Obsidian vault (optional)
+
+If you run `recall vault link <folder>`, your notes are also written as Markdown files to that folder. If the folder is inside a synced location (OneDrive, iCloud, Dropbox, Obsidian Sync), your notes are synced by that service. Pick a local folder if you don't want that.
+
 ## What leaves your computer
 
 Nothing, by default.

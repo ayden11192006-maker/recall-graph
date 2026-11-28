@@ -154,7 +154,7 @@ recall search <words> [-n 8] [-c category] [--all]     recall show <id> [--code]
 recall add "<title>" -s "<summary>" -c <category> [--type T] [-t tags] [-b body] [-l ids] [--id id] [--code path]...
 recall update <id> [...] [--append]    recall supersede <old> <new> "why"    recall link <a> <b> [rel]    recall rm <id>
 recall list   recall categories   recall stats   recall doctor [--fix]   recall sync   recall inbox [list|claim|show|done|skip]
-recall export [file|--md dir]   recall import <file> [--dry-run]   recall restore [date --yes]   recall embed
+recall vault [link <dir>|sync|status|unlink]   recall export [file|--md dir]   recall import <file> [--dry-run]   recall restore [date --yes]   recall embed
 recall serve [--port] [--demo]   recall viz   recall mcp   recall connect [tool]   recall ask "<q>"   recall init   recall uninstall   recall status
 ```
 
@@ -163,6 +163,30 @@ recall serve [--port] [--demo]   recall viz   recall mcp   recall connect [tool]
 - **Automatic backups:** a daily backup is kept (7 days). `recall restore` lists them, and `recall restore <date> --yes` brings one back after saving the current graph.
 - **Export:** `recall export [file] [-c category] [--no-code]` writes a portable JSON file. `recall export --md <folder>` writes one Markdown note per entry with `[[wiki links]]`, so you can open the folder as an Obsidian vault.
 - **Import:** `recall import <file> [--dry-run] [--on-conflict skip|overwrite|rename] [--prefix team-] [-c category]` merges an export or any `graph.json` file. Secret-looking code is dropped, and imported code never reads files from your disk.
+
+## Obsidian (two-way sync)
+
+Browse and edit your notes in [Obsidian](https://obsidian.md) while Claude keeps using them:
+
+```bash
+node bin/recall.js vault link ~/Documents/Recall Vault    # then in Obsidian: Open folder as vault
+```
+
+Each note becomes one Markdown file, and the sync runs at the start of every Claude Code session and after each prompt (at most every 20 s). You can also run `recall vault sync`.
+
+| In Obsidian you can | What happens |
+|---|---|
+| Edit Properties (title, summary, category, type, tags) or the body | The note in the graph is updated |
+| Edit the **Links** list, or type `[[another-note]]` in the body | Links are added or removed |
+| Create a new note (frontmatter optional) | It becomes a graph note, in "Notes from Obsidian" unless you set a category |
+| Move or rename a file | It stays linked to its note |
+| Delete a file | It disappears from the vault only. Nothing is deleted from the graph (use `recall rm`) |
+
+- **Conflicts:** if a note changed on both sides since the last sync, the graph wins, and your vault version is saved in `_conflicts/`.
+- **Code:** code sections are read-only snapshots. Edit the original files instead.
+- **Secrets:** a note containing a secret-looking string isn't imported.
+- **Stop syncing:** `recall vault unlink` leaves the folder as it is. `recall vault status` shows the last sync.
+- **One-way copy instead:** for a one-off copy without sync, use `recall export --md <folder>`.
 
 ## Meaning-based search (optional)
 

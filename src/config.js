@@ -17,6 +17,7 @@ const DEFAULTS = {
   ollama: { host: 'http://127.0.0.1:11434', model: 'qwen3:8b' },
   recall: { enabled: true, max: 3, minScore: 2.8, minCoverage: 0.4 },
   inbox: { enabled: true },
+  vault: { path: null, syncOnPrompt: true },
   semantic: { enabled: false, model: 'nomic-embed-text', minSimilarity: 0.62, timeoutMs: 1500 },
   categories: ['Projects', 'Code & Snippets', 'Debugging & Fixes', 'Tools & Setup', 'Environment & OS', 'AI & Agents', 'Research', 'Preferences'],
 };

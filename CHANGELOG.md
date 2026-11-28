@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Two-way Obsidian sync: `recall vault link <folder>`. Edits to properties, body and links in Obsidian flow back to the graph, new Obsidian notes become graph notes, moves and renames are tracked, conflicts keep a copy in `_conflicts/`, and nothing is deleted from the graph. Runs from the hooks in the background.
 - Full MCP server: installing the plugin now registers it in Claude Code automatically. Added `kg_link` and `kg_supersede` tools, read-only/write annotations on every tool, note resources (`recall://note/{id}`, `recall://code/{id}/{file}`, `recall://categories`), the `recall` and `save-learnings` prompts, and protocol version negotiation.
 - `recall connect claude-code`.
 - Fixed: the recall header showed a literal `${CLI}` instead of the real command.

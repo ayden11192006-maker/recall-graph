@@ -45,6 +45,13 @@ function firstRun(input) {
   catch (e) { return e.code !== 'EEXIST'; }
 }
 
+// keep a linked Obsidian vault in sync, in the background so the session never waits for it
+function syncVault(throttleMs) {
+  const v = config().vault; if (!v || !v.path) return;
+  try { const last = JSON.parse(fs.readFileSync(path.join(kg.STATE, 'vault.json'), 'utf8')).lastSync; if (throttleMs && Date.now() - Date.parse(last) < throttleMs) return; } catch {}
+  try { require('child_process').spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'recall.js'), 'vault', 'sync', '--quiet'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch {}
+}
+
 (async () => {
 try {
   const input = readInput();
@@ -55,11 +62,13 @@ try {
     if (config().inbox.enabled) try { pending = kg.unclaimedCount(kg.scanInbox(input.session_id)); } catch {}
     cleanupSessions();
     if (input.source === 'clear' || input.source === 'compact') { const { s, save } = sessionState(input.session_id); s.injected = []; save(); }
+    syncVault(0);
     emit('SessionStart', kg.contextText(kg.load(), pending), firstRunNotice());
     if (require('./semantic.js').conf().enabled) try { // refresh embeddings in the background, never blocking the session
       require('child_process').spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'recall.js'), 'embed', '--quiet'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     } catch {}
-  } else if (mode === 'prompt' && config().recall.enabled) {
+  } else if (mode === 'prompt' && config().vault && config().vault.syncOnPrompt) syncVault(20000);
+  if (mode === 'prompt' && config().recall.enabled) {
     const prompt = input.prompt || '';
     const g = kg.load();
     const { s, save } = sessionState(input.session_id);

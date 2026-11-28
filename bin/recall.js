@@ -31,6 +31,7 @@ Notes
 View & share with other tools (everything stays on this computer)
   recall serve [--port 8765]                 interactive map at http://127.0.0.1:8765 + JSON API at /api
   recall viz [--no-open]                     write a standalone map file (works offline)
+  recall vault link <folder>                 two-way sync with an Obsidian vault (also: vault sync | status | unlink)
   recall mcp                                 MCP server over stdio (any MCP client)
   recall connect [tool] [--instructions]     setup for Cursor, Codex CLI, Gemini CLI, Windsurf, VS Code, Cline, LM Studio…
   recall ask "<question>" [--model qwen3:8b] answer with your local Ollama model using your notes
@@ -44,6 +45,7 @@ switch (cmd) {
   case 'hook': require('../src/hook.js'); break;
   case 'serve': require('../src/server.js'); break;
   case 'mcp': require('../src/mcp.js'); break;
+  case 'vault': require('../src/vault.js')(rest); break;
   case 'connect': require('../src/connect.js')(rest); break;
   case 'ask': require('../src/ask.js'); break;
   default: {

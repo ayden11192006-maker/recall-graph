@@ -181,6 +181,67 @@ test('MCP server: unknown protocol version falls back to the latest it supports'
   assert.notEqual(JSON.parse(out).result.protocolVersion, '1999-01-01');
 });
 
+test('Obsidian vault: two-way sync, new notes, links, conflicts, deletes, moves', () => {
+  const s = sandbox({ sample: true });
+  const V = path.join(s.root, 'vault');
+  const file = id => path.join(V, `${id}.md`);
+  const edit = (id, fn) => fs.writeFileSync(file(id), fn(fs.readFileSync(file(id), 'utf8')));
+  const MARK = '%% recall-graph:';
+  assert.match(s.run('vault', 'link', V), /to Obsidian: 19/);
+  assert.match(s.run('vault', 'sync'), /already in sync/);
+  assert.match(fs.readFileSync(file('postgres-local-setup'), 'utf8'), /^---\nid: "postgres-local-setup"/);
+
+  // Obsidian-style edit: unquoted title, list tags, new body text with a [[mention]]
+  edit('postgres-local-setup', t => t.replace(/^title: .*$/m, 'title: Postgres in Docker').replace(/tags:\n(  - .*\n)+/, 'tags:\n  - db\n  - docker\n')
+    .replace(MARK, 'Use a named volume. See [[rate-limit-middleware]].\n\n' + MARK));
+  assert.match(s.run('vault', 'sync'), /from Obsidian: 1/);
+  let n = s.graph().nodes['postgres-local-setup'];
+  assert.equal(n.title, 'Postgres in Docker'); assert.deepEqual(n.tags, ['db', 'docker']); assert.match(n.body, /named volume/);
+  assert.ok(s.graph().edges.some(e => [e.a, e.b].sort().join() === 'postgres-local-setup,rate-limit-middleware'));
+  assert.match(fs.readFileSync(file('rate-limit-middleware'), 'utf8'), /\[\[postgres-local-setup\|/); // the other side shows the new link
+
+  // graph edit flows out
+  s.run('update', 'rate-limit-middleware', '-b', 'swap to Redis later', '--append');
+  assert.match(s.run('vault', 'sync'), /to Obsidian: 1/);
+  assert.match(fs.readFileSync(file('rate-limit-middleware'), 'utf8'), /swap to Redis later/);
+
+  // removing a line from the Links list removes the link
+  edit('rate-limit-middleware', t => t.replace(/^- [^\n]*\[\[postgres-local-setup\|[^\n]*\n/m, ''));
+  s.run('vault', 'sync');
+  assert.ok(!s.graph().edges.some(e => [e.a, e.b].sort().join() === 'postgres-local-setup,rate-limit-middleware'));
+
+  // both sides changed: graph wins, vault copy kept
+  s.run('update', 'cursor-pagination', '-b', 'graph side', '--append');
+  edit('cursor-pagination', t => t.replace(MARK, 'vault side\n\n' + MARK));
+  assert.match(s.run('vault', 'sync'), /conflicts .*: 1/);
+  assert.equal(fs.readdirSync(path.join(V, '_conflicts')).length, 1);
+  assert.match(fs.readFileSync(file('cursor-pagination'), 'utf8'), /graph side/);
+
+  // a new note written in Obsidian, no frontmatter
+  fs.writeFileSync(path.join(V, 'Weekly Backup.md'), 'Back up the vault every Friday.\n');
+  assert.match(s.run('vault', 'sync'), /new from Obsidian: 1 \(weekly-backup\)/);
+  assert.equal(s.graph().nodes['weekly-backup'].summary, 'Back up the vault every Friday.');
+  assert.match(fs.readFileSync(path.join(V, 'Weekly Backup.md'), 'utf8'), /^---\nid: "weekly-backup"/);
+
+  // deleting a file never deletes the note, and it is not recreated
+  fs.rmSync(file('prompt-caching'));
+  s.run('vault', 'sync'); s.run('vault', 'sync');
+  assert.ok(s.graph().nodes['prompt-caching']); assert.ok(!fs.existsSync(file('prompt-caching')));
+
+  // moving/renaming a file keeps it tracked
+  fs.mkdirSync(path.join(V, 'Sub')); fs.renameSync(file('api-project-status'), path.join(V, 'Sub', 'API.md'));
+  assert.match(s.run('vault', 'sync'), /already in sync/);
+  s.run('update', 'api-project-status', '-b', 'after move', '--append'); s.run('vault', 'sync');
+  assert.match(fs.readFileSync(path.join(V, 'Sub', 'API.md'), 'utf8'), /after move/);
+  assert.ok(!fs.existsSync(file('api-project-status')));
+
+  // secrets typed in the vault are not imported
+  edit('postgres-local-setup', t => t.replace(MARK, 'key sk-ant-abcdefghijklmnopqrstuv\n\n' + MARK));
+  assert.match(s.run('vault', 'sync'), /secret/);
+  assert.doesNotMatch(JSON.stringify(s.graph()), /sk-ant-abcdefghij/);
+  assert.match(s.run('vault', 'status'), /Notes tracked/);
+});
+
 test('connect prints valid setup for other AI tools', () => {
   const s = sandbox();
   const { TOOLS } = require('../src/connect.js');
